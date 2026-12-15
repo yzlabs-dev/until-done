@@ -1,0 +1,41 @@
+{
+	"name": "until-done",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"predev": "node -e \"require('node:fs').mkdirSync('build',{recursive:true})\"",
+		"dev": "concurrently -k -n web,api -c cyan,green \"vite dev --port 5173\" \"wrangler dev --port 8787\"",
+		"dev:web": "vite dev --port 5173",
+		"dev:api": "wrangler dev --port 8787",
+		"build": "vite build",
+		"preview": "pnpm build && wrangler dev --port 8787",
+		"deploy": "pnpm build && wrangler deploy",
+		"types": "wrangler types --strict-vars false",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p worker/tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "vitest run",
+		"prepare": "svelte-kit sync || echo ''"
+	},
+	"dependencies": {
+		"@fontsource-variable/inter-tight": "^5.3.1",
+		"@fontsource/instrument-serif": "^5.3.1",
+		"hono": "^5.0.3"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.2",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"concurrently": "^10.1.0",
+		"svelte": "^5.61.0",
+		"svelte-check": "^4.8.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.3",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.173.1"
+	}
+}
