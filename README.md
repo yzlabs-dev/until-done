@@ -69,14 +69,14 @@ One-time setup in your Cloudflare account (zone `yzlabs.dev` must be on the same
 1. **Authenticate Wrangler** — `pnpm exec wrangler login` (or provide `CLOUDFLARE_API_TOKEN`).
 2. **Onboard the sending subdomain** — Email Sending treats each domain/subdomain separately. In the dashboard go to **Compute → Email Service → Email Sending → Onboard Domain** and choose `untildone.yzlabs.dev` (adds `MX`/SPF/DKIM on `cf-bounce.untildone.yzlabs.dev` and DMARC if absent). DNS usually propagates in 5–15 minutes. The sender address is `hello@untildone.yzlabs.dev`; if you change it, update `CONTACT_FROM` and `send_email[].allowed_sender_addresses` in `wrangler.jsonc`, then run `pnpm types`.
 3. **Verify the destination address** — **Compute → Email Service → Email Routing → Destination Addresses**, add `thinkuntildone@gmail.com` and click the verification email. Required on the Workers Free plan (verified destinations also don't count toward daily quotas); paid plans can send to any recipient.
-4. **Turnstile** — Dashboard **Turnstile → Add widget**: hostname `untildone.yzlabs.dev`, mode *Managed*. Put its **site key** in `.env` as `TURNSTILE_SITE_KEY` for the production build, and store the **secret key** on the Worker:
+4. **Turnstile** — Dashboard **Turnstile → Add widget**: hostname `untildone.yzlabs.dev`, mode *Managed*. Put its **site key** in `.env.production` as `TURNSTILE_SITE_KEY` (gitignored; `.env` keeps the always-pass test site key for local dev), and store the **secret key** on the Worker:
    ```bash
    pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
    ```
    Keep `TURNSTILE_HOSTNAMES` in `wrangler.jsonc` set to `untildone.yzlabs.dev` (comma-separated if you add hostnames). The Worker checks `success`, `action === "contact"`, and the hostname allowlist — fail closed.
 5. **Deploy** — `pnpm deploy`. The `routes` entry in `wrangler.jsonc` (`custom_domain: true`) attaches `untildone.yzlabs.dev` automatically. Preview packaging first with `pnpm exec wrangler deploy --dry-run`. After deploying, send a real message through `/contact` and check the inbox.
 
-> If you deploy from CI, set `TURNSTILE_SITE_KEY` in the build environment and `TURNSTILE_SECRET_KEY` as a Wrangler secret. Building without a site key renders the contact form without the Turnstile widget, and submissions will be rejected by the API.
+> If you deploy from CI, set `TURNSTILE_SITE_KEY` in the build environment (or provide `.env.production`) and `TURNSTILE_SECRET_KEY` as a Wrangler secret. Building without a site key renders the contact form without the Turnstile widget, and submissions will be rejected by the API.
 
 ## Editing content
 

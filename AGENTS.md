@@ -43,7 +43,7 @@ Verify changes with `pnpm check`, `pnpm test`, and `pnpm build` (plus a browser 
 - Turnstile: verify server-side, require `success === true`, `action === "contact"`, and hostname in `TURNSTILE_HOSTNAMES`; fail closed. Test keys (`1x000…`) are local-only conveniences — keep production strict.
 - Escape all user input in notification email HTML; strip control chars from names; set `Reply-To` to visitor; include text + HTML parts.
 - API responses set `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` (`static/_headers` does not apply to Worker responses).
-- Secrets (`TURNSTILE_SECRET_KEY`, `.env`, `.dev.vars`) must never be committed. Local dev uses `.env.example` / `.dev.vars.example`.
+- Secrets (`TURNSTILE_SECRET_KEY`, `.env`, `.env.production`, `.dev.vars`) must never be committed. Local dev uses `.env.example` / `.dev.vars.example`; production builds read the real Turnstile site key from gitignored `.env.production`.
 
 ## UI / motion rules
 
