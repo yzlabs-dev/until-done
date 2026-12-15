@@ -78,6 +78,21 @@ One-time setup in your Cloudflare account (zone `yzlabs.dev` must be on the same
 
 > If you deploy from CI, set `TURNSTILE_SITE_KEY` in the build environment (or provide `.env.production`) and `TURNSTILE_SECRET_KEY` as a Wrangler secret. Building without a site key renders the contact form without the Turnstile widget, and submissions will be rejected by the API.
 
+## Deploying with GitHub Actions
+
+`.github/workflows/deploy.yml` is a manual `workflow_dispatch` workflow: Actions → **Deploy** → **Run workflow**. Anyone with write access to the repo can trigger it. It runs install, `pnpm check`, `pnpm test`, `pnpm build`, then `wrangler deploy`.
+
+Configure the repository once (Settings → Secrets and variables → Actions):
+
+- **Secret** `CLOUDFLARE_API_TOKEN` — a custom account-owned API token scoped to this project:
+  - Account → Workers → **Editor**, resource-scoped to the Worker `until-done` only
+  - Zone → `yzlabs.dev` → Workers Routes → **Write** (only needed when the custom domain/route changes; Wrangler reconciles `routes` during deploy)
+  - No Email Sending, Turnstile, DNS, or other Worker permissions
+- **Secret** `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
+- **Variable** `TURNSTILE_SITE_KEY` — the public production Turnstile site key
+
+`TURNSTILE_SECRET_KEY` stays on the Worker as a Wrangler secret and is not needed in GitHub. The workflow's `GITHUB_TOKEN` is limited to `contents: read`.
+
 ## Editing content
 
 All copy and structured content lives in `src/lib/content.ts`; contact form option values/labels are shared with the Worker in `shared/contact.ts`.
