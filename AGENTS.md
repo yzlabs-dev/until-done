@@ -55,7 +55,7 @@ Verify changes with `pnpm check`, `pnpm test`, and `pnpm build` (plus a browser 
 
 ## Cloudflare / deploy
 
-- Single Worker, custom domain `untildone.yzlabs.dev`. Do not migrate to Pages.
+- Single Worker, custom domain `untildone.yzlabs.dev` attached manually in the Cloudflare dashboard. Do not migrate to Pages. Do not add `routes`/`custom_domain` to `wrangler.jsonc` unless you intend route management; keeping it out lets the deploy token stay Worker-scoped with no zone permissions.
 - Email Sending onboarding, destination verification, Turnstile widget setup, and deploy steps are in `README.md`. Deploys require user Cloudflare auth; do not deploy without explicit request.
 - After changing `send_email` bindings, `CONTACT_FROM`, or vars in `wrangler.jsonc`, run `pnpm types` and update generated types.
-- Manual CI deploy: `.github/workflows/deploy.yml` (`workflow_dispatch`) uses secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and variable `TURNSTILE_SITE_KEY`. Anyone with repo write access can dispatch it; keep the Cloudflare token scoped to Worker `until-done` (+ Zone `yzlabs.dev` Workers Routes Write if routes change).
+- Manual CI deploy: `.github/workflows/deploy.yml` (`workflow_dispatch`) uses secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and variable `TURNSTILE_SITE_KEY`. Anyone with repo write access can dispatch it; keep the Cloudflare token scoped to the Worker `until-done` only (no zone permissions).

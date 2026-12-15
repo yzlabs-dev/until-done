@@ -28,10 +28,6 @@
 			"allowed_sender_addresses": ["hello@untildone.yzlabs.dev"]
 		}
 	],
-	"routes": [
-		{
-			"pattern": "untildone.yzlabs.dev",
-			"custom_domain": true
-		}
-	]
+	"workers_dev": false,
+	"preview_urls": false
 }

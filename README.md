@@ -74,7 +74,7 @@ One-time setup in your Cloudflare account (zone `yzlabs.dev` must be on the same
    pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
    ```
    Keep `TURNSTILE_HOSTNAMES` in `wrangler.jsonc` set to `untildone.yzlabs.dev` (comma-separated if you add hostnames). The Worker checks `success`, `action === "contact"`, and the hostname allowlist — fail closed.
-5. **Deploy** — `pnpm deploy`. The `routes` entry in `wrangler.jsonc` (`custom_domain: true`) attaches `untildone.yzlabs.dev` automatically. Preview packaging first with `pnpm exec wrangler deploy --dry-run`. After deploying, send a real message through `/contact` and check the inbox.
+5. **Deploy** — `pnpm deploy`. The custom domain `untildone.yzlabs.dev` is attached once manually in the Cloudflare dashboard (Worker → Settings → Domains & Routes → Add → Custom Domain) and is intentionally not listed in `wrangler.jsonc`, so deploys do not need zone-level route permissions. `workers_dev` and `preview_urls` are disabled in config. Preview packaging first with `pnpm exec wrangler deploy --dry-run`. After deploying, send a real message through `/contact` and check the inbox.
 
 > If you deploy from CI, set `TURNSTILE_SITE_KEY` in the build environment (or provide `.env.production`) and `TURNSTILE_SECRET_KEY` as a Wrangler secret. Building without a site key renders the contact form without the Turnstile widget, and submissions will be rejected by the API.
 
@@ -85,9 +85,9 @@ One-time setup in your Cloudflare account (zone `yzlabs.dev` must be on the same
 Configure the repository once (Settings → Secrets and variables → Actions):
 
 - **Secret** `CLOUDFLARE_API_TOKEN` — a custom account-owned API token scoped to this project:
-  - Account → Workers → **Editor**, resource-scoped to the Worker `until-done` only
-  - Zone → `yzlabs.dev` → Workers Routes → **Write** (only needed when the custom domain/route changes; Wrangler reconciles `routes` during deploy)
-  - No Email Sending, Turnstile, DNS, or other Worker permissions
+  - Permissions: **Specified Workers → `until-done` → Editor** (or Account → Workers → Editor scoped to Worker `until-done` only)
+  - No Zone, Email Sending, Turnstile, DNS, or other Worker permissions
+  - The custom domain is managed manually in Cloudflare, so no `Workers Routes` zone access is needed
 - **Secret** `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
 - **Variable** `TURNSTILE_SITE_KEY` — the public production Turnstile site key
 
