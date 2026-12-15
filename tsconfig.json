@@ -1,1 +1,7 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true
+	},
 	"include": ["src", "shared", "vite.config.ts"]
+}
