@@ -29,6 +29,8 @@
 		<div class="footer-contact">
 			<p class="footer-heading">Start a conversation</p>
 			<a class="footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
+			<a class="footer-phone" href={site.phoneHref}>{site.phone}</a>
+			<p class="footer-location">{site.location}</p>
 			<a class="btn btn-ghost footer-btn" href="/contact">
 				Start a project
 				<Icon name="arrow" class="icon-arrow" size={17} />
@@ -138,6 +140,24 @@
 
 	.footer-mail:hover {
 		color: var(--accent);
+	}
+
+	.footer-phone {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 160ms ease;
+	}
+
+	.footer-phone:hover {
+		color: var(--accent);
+	}
+
+	.footer-location {
+		color: var(--text-faint);
+		font-size: 0.9rem;
+		line-height: 1.5;
 	}
 
 	.footer-btn {

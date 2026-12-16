@@ -6,10 +6,18 @@
 	import DemoVisual from '#lib/components/DemoVisual.svelte';
 	import CtaBand from '#lib/components/CtaBand.svelte';
 	import logo from '#lib/assets/logo.svg';
-	import { demos, processSteps, services, site } from '#lib/content.js';
+	import { demos, processSteps, services } from '#lib/content.js';
 </script>
 
-<Seo title={site.name} path="/" description={site.description} />
+<Seo
+	title="Until Done - Digital Solutions | Automation"
+	rawTitle
+	description="Until Done builds custom web applications, business automation workflows and internal tools designed around the way your business works."
+	ogTitle="Until Done | Custom Software & Automation"
+	ogDescription="Custom software and automation, built around your business."
+	image="/og-image.png"
+	path="/"
+/>
 
 <section class="hero" aria-labelledby="hero-title">
 	<div class="container hero-grid">
@@ -127,8 +135,8 @@
 								<li class="chip">{tag}</li>
 							{/each}
 						</ul>
-						<a class="text-link" href={`/work#${demo.id}`}>
-							View concept
+						<a class="text-link" href="/contact">
+							Talk about this build
 							<Icon name="arrow" class="icon-arrow" size={16} />
 						</a>
 					</div>
@@ -136,12 +144,6 @@
 			{/each}
 		</div>
 
-		<div class="section-link-row">
-			<a class="text-link" href="/work">
-				See all demo concepts
-				<Icon name="arrow" class="icon-arrow" size={16} />
-			</a>
-		</div>
 	</div>
 </section>
 

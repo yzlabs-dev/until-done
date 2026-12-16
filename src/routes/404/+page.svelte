@@ -26,7 +26,7 @@
 					Back home
 					<Icon name="arrow" class="icon-arrow" />
 				</a>
-				<a class="btn btn-ghost" href="/work">See demo concepts</a>
+				<a class="btn btn-ghost" href="/services">Explore services</a>
 			</div>
 		</div>
 

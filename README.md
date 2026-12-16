@@ -25,7 +25,7 @@ How requests are routed (`wrangler.jsonc`):
 - Unknown paths → `build/404.html` with status 404 (`not_found_handling: "404-page"`).
 - Email path: contact form → `POST /api/contact` → field validation → Turnstile Siteverify → `env.EMAIL.send()` → `thinkuntildone@gmail.com` with `Reply-To` set to the visitor.
 
-Pages: `/` (Home), `/services`, `/work`, `/process`, `/about`, `/pricing`, `/contact`, `/404`.
+Pages: `/` (Home), `/services`, `/process`, `/about`, `/contact`, `/blogs`, `/blogs/why-we-think-your-business-needs-automation`, `/404`. Work and pricing pages are kept in `src/disabled-routes/` and are not built.
 
 ## Local development
 
@@ -97,9 +97,10 @@ Configure the repository once (Settings → Secrets and variables → Actions):
 
 All copy and structured content lives in `src/lib/content.ts`; contact form option values/labels are shared with the Worker in `shared/contact.ts`.
 
+- **Blog posts are Markdown files.** Add new posts as `src/content/blog/<slug>.md` with `title`, `date`, `readTime`, `tags` (a YAML list) and `excerpt` frontmatter. The server-only loader in `src/lib/server/blog.ts` parses them with `gray-matter` and renders Markdown with `marked`; the dynamic route `src/routes/blogs/[slug]` prerenders every post automatically. Update `static/sitemap.xml` when adding a post.
 - **Pricing is placeholder content.** Replace the names, prices and feature lists in `pricingPlans` (currently `₹1,25,000` / `₹5,00,000` / `₹1,00,000 per month`, marked with a comment) before launch. If you change budget ranges, update `BUDGETS`/`BUDGET_LABELS` in `shared/contact.ts` and the Worker test fixtures.
-- **Work page uses demo concepts.** `demos` contains three illustrative builds, explicitly labelled “Demo concept” in the UI. Replace them with real case studies once available (drop the demo notice in `src/routes/work/+page.svelte` and the “Demo concept” chips when you do).
-- **Brand assets** — logo: `src/lib/assets/logo.svg`; favicon: `static/favicon.svg`; Apple touch icon: `static/apple-touch-icon.png`; social image: `static/og.png` (1200×630); sitemap/robots: `static/sitemap.xml`, `static/robots.txt`; response headers: `static/_headers`.
+- **Work page uses demo concepts.** `demos` contains three illustrative builds, explicitly labelled “Demo concept” in the UI. The page is currently hidden in `src/disabled-routes/work/+page.svelte`; replace the demos with real case studies before re-enabling it.
+- **Brand assets** — logo: `src/lib/assets/logo.svg`; favicon: `static/favicon.svg`; Apple touch icon: `static/apple-touch-icon.png`; social images: `static/og.png` (default) and `static/og-image.png` (home, 1200×630); sitemap/robots: `static/sitemap.xml`, `static/robots.txt`; response headers: `static/_headers`.
 
 ## Contact API behaviour
 

@@ -2,6 +2,9 @@ export const site = {
 	name: 'Until Done',
 	url: 'https://untildone.yzlabs.dev',
 	email: 'thinkuntildone@gmail.com',
+	phone: '+91 9342639625',
+	phoneHref: 'tel:+919342639625',
+	location: 'Coimbatore, Tamilnadu - 641005',
 	tagline: "From 'What If?' to 'We Won!!'",
 	promise: 'We stay until done.',
 	description:
@@ -15,11 +18,9 @@ export interface NavItem {
 
 export const nav: NavItem[] = [
 	{ label: 'Services', href: '/services' },
-	{ label: 'Work', href: '/work' },
 	{ label: 'Process', href: '/process' },
 	{ label: 'About', href: '/about' },
-	{ label: 'Pricing', href: '/pricing' },
-	{ label: 'Contact', href: '/contact' }
+	{ label: 'Blog', href: '/blogs' }
 ];
 
 export const capabilities = [
