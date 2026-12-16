@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '@fontsource-variable/inter-tight/wght.css';
+	import '@fontsource-variable/jetbrains-mono/wght.css';
 	import '@fontsource/instrument-serif/latin-400-italic.css';
 	import '../app.css';
 

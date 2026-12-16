@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { cursorChase } from '#lib/actions/cursorChase.js';
 	import Icon from '#lib/components/Icon.svelte';
+	import ScrambleText from '#lib/components/ScrambleText.svelte';
 	import { nav } from '#lib/content.js';
 
-	let menuEl: HTMLUListElement | undefined = $state();
+	let menuEl: HTMLDivElement | undefined = $state();
 	let isWide = $state(false);
 
 	const pathname = $derived(page.url.pathname);
@@ -56,25 +58,27 @@
 				<span>Menu</span>
 			</button>
 
-			<ul id="site-menu" class="site-menu" popover="auto" bind:this={menuEl}>
-				{#each nav as item (item.href)}
-					<li>
-						<a
-							href={item.href}
-							aria-current={isActive(item.href) ? 'page' : undefined}
-							onclick={closeMenu}
-						>
-							{item.label}
-						</a>
-					</li>
-				{/each}
-				<li class="menu-cta">
-					<a class="btn btn-primary" href="/contact" onclick={closeMenu}>
+			<div id="site-menu" class="site-menu" popover="auto" bind:this={menuEl}>
+				<ul class="nav-list">
+					{#each nav as item (item.href)}
+						<li>
+							<a
+								href={item.href}
+								aria-current={isActive(item.href) ? 'page' : undefined}
+								onclick={closeMenu}
+							>
+								<ScrambleText text={item.label} />
+							</a>
+						</li>
+					{/each}
+				</ul>
+				<div class="menu-cta">
+					<a class="btn btn-primary" href="/contact" onclick={closeMenu} use:cursorChase>
 						Start a project
 						<Icon name="arrow" class="icon-arrow" size={17} />
 					</a>
-				</li>
-			</ul>
+				</div>
+			</div>
 		</nav>
 	</div>
 </header>
@@ -155,7 +159,6 @@
 	.site-menu {
 		margin: 0;
 		padding: 0;
-		list-style: none;
 	}
 
 	/* Narrow layout: native popover anchored under the header. */
@@ -203,7 +206,8 @@
 		padding: 0.55rem 0.85rem;
 		border-radius: 10px;
 		color: var(--text);
-		font-size: 1rem;
+		font-family: 'JetBrains Mono Variable', var(--font-mono);
+		font-size: 0.94rem;
 		font-weight: 500;
 		text-decoration: none;
 		transition:
@@ -238,55 +242,119 @@
 	.site-header.is-wide .site-menu {
 		display: flex;
 		align-items: center;
-		gap: 0.1rem;
+		gap: 0.85rem;
 	}
 
-	.site-header.is-wide .site-menu li {
+	.site-header.is-wide .nav-list {
+		display: flex;
+		align-items: center;
+		gap: 0.125rem;
+		padding: 0.2rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: rgba(17, 17, 19, 0.72);
+		box-shadow: inset 0 1px 0 rgba(245, 242, 234, 0.04);
+	}
+
+	.site-header.is-wide .nav-list li {
 		display: flex;
 	}
 
-	.site-header.is-wide .site-menu a:not(.btn) {
+	.site-header.is-wide .nav-list a {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		min-block-size: 44px;
-		padding: 0.45rem 0.68rem;
+		min-block-size: 38px;
+		padding: 0.42rem 0.78rem;
+		border: 1px solid transparent;
 		border-radius: 999px;
 		color: var(--text-muted);
-		font-size: 0.91rem;
+		font-family: 'JetBrains Mono Variable', var(--font-mono);
+		font-size: 0.86rem;
 		font-weight: 500;
+		line-height: 1.2;
 		text-decoration: none;
-		transition:
-			color 160ms ease,
-			background-color 160ms ease;
+		white-space: nowrap;
 	}
 
-	.site-header.is-wide .site-menu a:not(.btn):hover {
-		background: rgba(245, 242, 234, 0.05);
+	@media (prefers-reduced-motion: no-preference) {
+		.site-header.is-wide .nav-list a {
+			transition:
+				color 160ms ease,
+				background-color 160ms ease,
+				border-color 160ms ease;
+		}
+	}
+
+	.site-header.is-wide .nav-list a:hover {
+		background: rgba(245, 242, 234, 0.06);
 		color: var(--text);
 	}
 
-	.site-header.is-wide .site-menu a[aria-current='page'] {
+	.site-header.is-wide .nav-list a[aria-current='page'] {
+		border-color: rgba(216, 255, 62, 0.34);
+		background: var(--accent-soft);
 		color: var(--text);
-	}
-
-	.site-header.is-wide .site-menu a[aria-current='page']::after {
-		content: '';
-		position: absolute;
-		inset-inline: 0.85rem;
-		inset-block-end: 0.2rem;
-		block-size: 2px;
-		border-radius: 2px;
-		background: var(--accent);
-	}
-
-	.site-header.is-wide .menu-cta {
-		margin-inline-start: 0.55rem;
 	}
 
 	.site-header.is-wide .menu-cta .btn {
 		min-block-size: 42px;
 		padding: 0.55rem 1.05rem;
 		font-size: 0.88rem;
+		translate: 0 0;
+		rotate: 0deg;
+		scale: 1;
+	}
+
+	.site-header.is-wide .menu-cta .btn:global(.is-chasing) {
+		position: relative;
+		z-index: 2;
+		pointer-events: none;
+		will-change: translate;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.site-header.is-wide .menu-cta .btn {
+			transition:
+				transform 180ms var(--ease-out),
+				background-color 180ms ease,
+				border-color 180ms ease,
+				color 180ms ease,
+				scale 260ms var(--ease-spring);
+		}
+
+		.site-header.is-wide .menu-cta .btn:not(.is-chasing):hover {
+			scale: 1.035;
+		}
+
+		.site-header.is-wide .menu-cta .btn:not(.is-chasing):active {
+			scale: 0.97;
+		}
+
+		.site-header.is-wide .menu-cta .btn:global(.is-wiggling) {
+			animation: cta-wiggle 500ms var(--ease-out) both;
+		}
+
+		@keyframes cta-wiggle {
+			0%,
+			100% {
+				rotate: 0deg;
+			}
+			15% {
+				rotate: -4deg;
+			}
+			32% {
+				rotate: 3.6deg;
+			}
+			50% {
+				rotate: -2.8deg;
+			}
+			68% {
+				rotate: 1.8deg;
+			}
+			84% {
+				rotate: -0.8deg;
+			}
+		}
 	}
 </style>
