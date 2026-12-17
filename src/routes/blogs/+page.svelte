@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -27,7 +28,7 @@
 	<div class="container">
 		<div class="blog-grid">
 			{#each posts as post (post.slug)}
-				<article class="card card-hover blog-card reveal">
+				<article class="card card-hover blog-card reveal" use:cardGlow>
 					<div class="blog-meta">
 						{#each post.tags as tag (tag)}
 							<span class="chip chip-accent">{tag}</span>

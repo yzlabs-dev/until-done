@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import SectionHead from '#lib/components/SectionHead.svelte';
@@ -51,7 +52,7 @@
 
 		<div class="principle-grid">
 			{#each processPrinciples as principle (principle.title)}
-				<article class="card principle reveal">
+				<article class="card principle reveal" use:cardGlow>
 					<span class="principle-icon"><Icon name="check" size={16} /></span>
 					<h3>{principle.title}</h3>
 					<p>{principle.text}</p>

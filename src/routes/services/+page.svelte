@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -45,7 +46,7 @@
 					</ul>
 				</div>
 
-				<aside class="card detail-panel">
+				<aside class="card detail-panel" use:cardGlow>
 					<span class="panel-icon"><Icon name={service.icon} size={24} /></span>
 					<h3 class="panel-title">Typical builds</h3>
 					<ul class="panel-list">
@@ -61,7 +62,7 @@
 			</article>
 		{/each}
 
-		<div class="card not-sure reveal">
+		<div class="card not-sure reveal" use:cardGlow>
 			<div>
 				<p class="eyebrow">Not sure where you fit?</p>
 				<h2 class="not-sure-title">Tell us what's slowing you down.</h2>
@@ -209,13 +210,11 @@
 	}
 
 	.not-sure {
+		--glass-border-accent: rgba(216, 255, 62, 0.46);
+		--glass-glow: rgba(216, 255, 62, 0.4);
 		display: grid;
 		gap: 1.1rem;
 		padding: clamp(1.6rem, 3.5vw, 2.75rem);
-		border-color: rgba(216, 255, 62, 0.28);
-		background:
-			radial-gradient(80% 120% at 100% 0%, rgba(216, 255, 62, 0.1), transparent 60%),
-			var(--surface);
 	}
 
 	@media (min-width: 880px) {

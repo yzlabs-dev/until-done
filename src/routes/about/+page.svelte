@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import SectionHead from '#lib/components/SectionHead.svelte';
@@ -67,7 +68,7 @@
 
 		<div class="value-grid">
 			{#each values as value (value.title)}
-				<article class="card value-card reveal">
+				<article class="card value-card reveal" use:cardGlow>
 					<span class="value-mark" aria-hidden="true"></span>
 					<h3>{value.title}</h3>
 					<p>{value.text}</p>
@@ -86,7 +87,7 @@
 		<ul class="where-list">
 			{#each services as service (service.id)}
 				<li>
-					<a class="card card-hover where-card" href={`/services#${service.id}`}>
+					<a class="card card-hover where-card" href={`/services#${service.id}`} use:cardGlow>
 						<span class="where-icon"><Icon name={service.icon} size={20} /></span>
 						<span class="where-text">
 							<strong>{service.name}</strong>

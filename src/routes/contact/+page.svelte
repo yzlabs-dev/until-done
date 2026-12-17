@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -209,7 +210,7 @@
 <section class="section contact-section">
 	<div class="container contact-grid">
 		<aside class="contact-aside">
-			<div class="card contact-card reveal">
+			<div class="card contact-card reveal" use:cardGlow>
 				<p class="eyebrow">Prefer email?</p>
 				<a class="contact-mail" href={`mailto:${site.email}`}>{site.email}</a>
 				<p class="contact-aside-copy">
@@ -245,7 +246,7 @@
 			</div>
 		</aside>
 
-		<div class="card form-card reveal">
+		<div class="card form-card reveal" use:cardGlow>
 			{#if status === 'success'}
 				<div class="success-panel" role="status">
 					<span class="success-icon"><Icon name="check" size={26} /></span>

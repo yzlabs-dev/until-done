@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { cardGlow } from '#lib/actions/cardGlow.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import SectionHead from '#lib/components/SectionHead.svelte';
 	import Marquee from '#lib/components/Marquee.svelte';
@@ -188,7 +189,7 @@
 
 		<div class="service-grid">
 			{#each services as service (service.id)}
-				<article class="card card-hover service-card reveal">
+				<article class="card card-hover service-card reveal" use:cardGlow>
 					<div class="service-top">
 						<span class="service-number">{service.number}</span>
 						<span class="service-icon"><Icon name={service.icon} size={22} /></span>
@@ -222,7 +223,7 @@
 
 		<div class="work-grid">
 			{#each demos as demo (demo.id)}
-				<article class="card card-hover work-card reveal">
+				<article class="card card-hover work-card reveal" use:cardGlow>
 					<DemoVisual visual={demo.visual} />
 					<div class="work-body">
 						<div class="work-meta">
@@ -260,7 +261,7 @@
 
 		<ol class="step-grid">
 			{#each processSteps as step (step.number)}
-				<li class="step-card reveal">
+				<li class="card step-card reveal" use:cardGlow>
 					<div class="step-top">
 						<span class="step-num">{step.number}</span>
 					</div>
@@ -761,21 +762,9 @@
 	}
 
 	.step-card {
-		position: relative;
 		display: grid;
 		gap: 0.5rem;
-		padding-block-start: 1.25rem;
-		border-block-start: 1px solid var(--border-strong);
-	}
-
-	.step-card::before {
-		content: '';
-		position: absolute;
-		inset-block-start: -1px;
-		inset-inline-start: 0;
-		inline-size: 2.6rem;
-		block-size: 2px;
-		background: var(--accent);
+		padding: clamp(1.2rem, 2.2vw, 1.55rem);
 	}
 
 	.step-top {
