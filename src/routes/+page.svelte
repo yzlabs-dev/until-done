@@ -1,12 +1,147 @@
+<script module lang="ts">
+	let introPlayed = false;
+</script>
+
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import SectionHead from '#lib/components/SectionHead.svelte';
 	import Marquee from '#lib/components/Marquee.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import DemoVisual from '#lib/components/DemoVisual.svelte';
 	import CtaBand from '#lib/components/CtaBand.svelte';
-	import logo from '#lib/assets/logo.svg';
-	import { demos, processSteps, services } from '#lib/content.js';
+	import { demos, homeHero, processSteps, services } from '#lib/content.js';
+
+	const TIMING = {
+		write: 1250,
+		hold: 120,
+		morph: 640,
+		fly: 400,
+		bounce: 680
+	} as const;
+
+	type Phase = 'curtain' | 'writing' | 'morphing' | 'impact' | 'done';
+
+	let phase = $state<Phase>(introPlayed ? 'done' : 'curtain');
+	let curtainEl: HTMLDivElement | undefined = $state();
+	let dotEl: HTMLSpanElement | undefined = $state();
+	let cancelled = false;
+	let curtainAnim: Animation | undefined;
+
+	function wait(ms: number) {
+		return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+	}
+
+	function nextFrame() {
+		return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+
+	async function runIntro() {
+		const root = document.documentElement;
+		await Promise.race([
+			document.fonts?.ready.catch(() => undefined) ?? Promise.resolve(),
+			wait(900)
+		]);
+		if (cancelled) return;
+
+		phase = 'writing';
+		await wait(TIMING.write + TIMING.hold);
+		if (cancelled) return;
+
+		phase = 'morphing';
+		await nextFrame();
+		if (cancelled) return;
+
+		const curtain = curtainEl;
+		const dot = dotEl;
+		if (curtain && dot) {
+			const box = curtain.getBoundingClientRect();
+			const rect = dot.getBoundingClientRect();
+			const top = Math.max(0, rect.top - box.top);
+			const left = Math.max(0, rect.left - box.left);
+			const right = Math.max(0, box.right - rect.right);
+			const bottom = Math.max(0, box.bottom - rect.bottom);
+			curtainAnim = curtain.animate(
+				[
+					{ clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+					{
+						clipPath: `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round 50%)`
+					}
+				],
+				{
+					duration: TIMING.morph,
+					easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+					fill: 'forwards'
+				}
+			);
+			try {
+				await curtainAnim.finished;
+			} catch {
+				return;
+			}
+			curtainAnim = undefined;
+		} else {
+			await wait(TIMING.morph);
+		}
+		if (cancelled) return;
+
+		phase = 'impact';
+		await wait(TIMING.fly);
+		if (cancelled) return;
+
+		root.dataset.homeIntro = 'enter';
+		await wait(TIMING.bounce);
+		if (cancelled) return;
+
+		unlockScroll();
+		phase = 'done';
+	}
+
+	function unlockScroll() {
+		const root = document.documentElement;
+		delete root.dataset.homeIntro;
+		root.style.removeProperty('--home-intro-scrollbar');
+	}
+
+	onMount(() => {
+		const root = document.documentElement;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		if (reduced.matches || introPlayed) {
+			phase = 'done';
+			delete root.dataset.homeIntro;
+			root.style.removeProperty('--home-intro-scrollbar');
+			return;
+		}
+
+		introPlayed = true;
+		window.scrollTo(0, 0);
+		const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+		root.style.setProperty('--home-intro-scrollbar', `${scrollbarWidth}px`);
+		root.dataset.homeIntro = 'waiting';
+
+		const abort = () => {
+			if (cancelled) return;
+			cancelled = true;
+			curtainAnim?.cancel();
+			curtainAnim = undefined;
+			unlockScroll();
+		};
+
+		const onReducedChange = () => {
+			if (!reduced.matches) return;
+			abort();
+			phase = 'done';
+		};
+
+		reduced.addEventListener('change', onReducedChange);
+		void runIntro();
+
+		return () => {
+			abort();
+			reduced.removeEventListener('change', onReducedChange);
+		};
+	});
 </script>
 
 <Seo
@@ -19,57 +154,23 @@
 	path="/"
 />
 
-<section class="hero" aria-labelledby="hero-title">
-	<div class="container hero-grid">
-		<div class="hero-copy">
-			<p class="eyebrow hero-enter" style="--enter-delay: 0">Software studio · web apps × automation</p>
+{#if phase === 'curtain' || phase === 'writing' || phase === 'morphing'}
+	<div class="intro-curtain" bind:this={curtainEl} aria-hidden="true"></div>
+{/if}
 
-			<h1 id="hero-title" class="hero-title">
-				<span class="hero-line hero-enter" style="--enter-delay: 1">
-					From <em class="serif">“What If?”</em>
-				</span>
-				<span class="hero-line hero-enter" style="--enter-delay: 2">
-					to <span class="hero-won">“We Won!!”</span>
-				</span>
-				<span class="hero-sub hero-enter" style="--enter-delay: 3">
-					We stay <em class="serif">until done</em><span class="hero-dot">.</span>
-				</span>
-			</h1>
-
-			<p class="hero-lede hero-enter" style="--enter-delay: 4">
-				Until Done is a small software team that builds custom web apps with payment gateways —
-				and automates the workflows around them, from WhatsApp order desks to the internal tools
-				your team runs on.
-			</p>
-
-			<div class="hero-actions hero-enter" style="--enter-delay: 5">
-				<a class="btn btn-primary" href="/contact">
-					Start a project
-					<Icon name="arrow" class="icon-arrow" />
-				</a>
-				<a class="btn btn-ghost" href="/services">Explore services</a>
-			</div>
-		</div>
-
-		<div class="hero-art hero-enter" style="--enter-delay: 3" aria-hidden="true">
-			<div class="hero-frame"></div>
-			<div class="hero-logo">
-				<img class="logo-tile hero-logo-img" src={logo} alt="" width="360" height="360" />
-			</div>
-			<div class="hero-chip hero-chip-top">
-				<span class="chip-dot"></span>
-				Payments wired
-			</div>
-			<div class="hero-chip hero-chip-bottom">
-				<Icon name="check" size={14} />
-				Shipped · until done
-			</div>
-			<div class="hero-status">
-				<span class="status-label">Status</span>
-				<span class="status-value">Until done<span class="accent">.</span></span>
-				<span class="status-bars"><i></i><i></i><i></i><i class="pending"></i></span>
-			</div>
-		</div>
+<section
+	class="logo-hero"
+	data-phase={phase}
+	style={`--write-ms: ${TIMING.write}ms; --morph-ms: ${TIMING.morph}ms; --fly-ms: ${TIMING.fly}ms; --bounce-ms: ${TIMING.bounce}ms;`}
+	aria-labelledby="hero-title"
+>
+	<div class="container logo-hero-inner">
+		<h1 id="hero-title" class="logo-word" aria-label="Until Done">
+			<span class="logo-until" aria-hidden="true">until</span>
+			<span class="logo-dot" bind:this={dotEl} aria-hidden="true"></span>
+			<span class="logo-done" aria-hidden="true">done</span>
+		</h1>
+		<p class="hero-desc">{homeHero.description}</p>
 	</div>
 </section>
 
@@ -181,13 +282,16 @@
 <CtaBand />
 
 <style>
-	.hero {
+	.logo-hero {
 		position: relative;
+		display: grid;
+		align-items: center;
+		min-block-size: calc(100svh - var(--header-h));
+		padding-block: clamp(3rem, 7vw, 5.5rem);
 		overflow: clip;
-		padding-block: clamp(2.75rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem);
 	}
 
-	.hero::before {
+	.logo-hero::before {
 		content: '';
 		position: absolute;
 		inset: 0;
@@ -195,237 +299,287 @@
 			linear-gradient(rgba(245, 242, 234, 0.045) 1px, transparent 1px),
 			linear-gradient(90deg, rgba(245, 242, 234, 0.045) 1px, transparent 1px);
 		background-size: 64px 64px;
-		-webkit-mask-image: radial-gradient(ellipse 85% 75% at 35% 35%, rgba(0, 0, 0, 0.75), transparent 82%);
-		mask-image: radial-gradient(ellipse 85% 75% at 35% 35%, rgba(0, 0, 0, 0.75), transparent 82%);
+		-webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0, 0, 0, 0.7), transparent 82%);
+		mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0, 0, 0, 0.7), transparent 82%);
 		pointer-events: none;
 	}
 
-	.hero::after {
+	.logo-hero::after {
 		content: '';
 		position: absolute;
-		inline-size: 36rem;
-		block-size: 36rem;
-		inset-block-start: -20rem;
-		inset-inline-end: -12rem;
-		background: radial-gradient(circle, rgba(216, 255, 62, 0.13), transparent 65%);
+		inset-block-start: 48%;
+		inset-inline-start: 50%;
+		inline-size: min(42rem, 92vw);
+		block-size: min(42rem, 92vw);
+		translate: -50% -50%;
+		background: radial-gradient(circle, rgba(216, 255, 62, 0.11), transparent 65%);
 		pointer-events: none;
 	}
 
-	.hero-grid {
+	.intro-curtain {
+		position: fixed;
+		inset: 0;
+		z-index: 140;
+		background: var(--accent);
+		pointer-events: auto;
+		clip-path: inset(0px 0px 0px 0px round 0px);
+	}
+
+	.logo-hero-inner {
 		position: relative;
-		z-index: 1;
+		z-index: 150;
 		display: grid;
-		gap: clamp(2.5rem, 5vw, 4rem);
-		align-items: center;
+		justify-items: center;
+		gap: clamp(1.4rem, 3vw, 2.2rem);
+		text-align: center;
 	}
 
-	@media (min-width: 940px) {
-		.hero-grid {
-			grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-		}
-	}
-
-	.hero-copy {
-		display: grid;
-		justify-items: start;
-	}
-
-	.hero-title {
-		margin-block-start: 1.15rem;
-		font-size: clamp(2.25rem, 7.8vw, 5.3rem);
-		font-weight: 700;
-		line-height: 0.95;
-		letter-spacing: -0.05em;
-	}
-
-	.hero-line {
-		display: block;
+	.logo-word {
+		display: inline-flex;
+		align-items: baseline;
+		justify-content: center;
+		margin: 0;
+		color: var(--text);
+		font-family: var(--font-sans);
+		font-size: clamp(3.6rem, 14vw, 8.5rem);
+		font-weight: 750;
+		line-height: 0.9;
+		letter-spacing: -0.055em;
 		white-space: nowrap;
+		transform-origin: center 68%;
 	}
 
-	.hero-line .serif {
+	.logo-until {
+		display: inline-block;
+		padding-inline: 0.1em;
+		margin-inline: -0.1em;
+		font-family: var(--font-serif);
+		font-style: italic;
 		font-weight: 400;
+		font-size: 1.12em;
+		line-height: 0.8;
 		letter-spacing: -0.025em;
+		color: transparent;
+		background-image: linear-gradient(
+			90deg,
+			var(--text) 0%,
+			var(--text) 42%,
+			var(--accent-ink) 58%,
+			var(--accent-ink) 100%
+		);
+		background-size: 300% 100%;
+		background-repeat: no-repeat;
+		background-position: 0% 0;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
 	}
 
-	.hero-won {
-		color: var(--accent);
+	.logo-dot {
+		display: inline-block;
+		flex: 0 0 auto;
+		inline-size: 0.15em;
+		block-size: 0.15em;
+		margin-inline: 0.08em 0.05em;
+		border-radius: 50%;
+		background: var(--accent);
+		translate: 0 -0.02em;
 	}
 
-	.hero-sub {
-		display: block;
-		margin-block-start: 0.5rem;
-		font-size: clamp(1.45rem, 3vw, 2.3rem);
-		font-weight: 600;
-		line-height: 1.05;
-		letter-spacing: -0.025em;
+	.logo-done {
+		display: inline-block;
+		font-family: var(--font-sans);
+		font-weight: 750;
+		line-height: 0.9;
+		letter-spacing: -0.06em;
+		translate: 0 0;
 	}
 
-	.hero-sub .serif {
-		font-weight: 400;
-	}
-
-	.hero-dot {
-		color: var(--accent);
-	}
-
-	.hero-lede {
-		max-inline-size: 54ch;
-		margin-block-start: 1.35rem;
+	.hero-desc {
+		margin: 0;
+		max-inline-size: 58ch;
 		color: var(--text-muted);
-		font-size: clamp(1.04rem, 1.5vw, 1.17rem);
+		font-size: clamp(1rem, 1.5vw, 1.16rem);
 		line-height: 1.65;
 		text-wrap: pretty;
 	}
 
-	.hero-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.8rem;
-		margin-block-start: 1.8rem;
+	.logo-hero[data-phase='curtain'] .logo-until,
+	.logo-hero[data-phase='writing'] .logo-until {
+		background-position: 100% 0;
+		-webkit-mask-image: linear-gradient(96deg, #000 0%, #000 38%, transparent 45%);
+		mask-image: linear-gradient(96deg, #000 0%, #000 38%, transparent 45%);
+		-webkit-mask-size: 320% 110%;
+		mask-size: 320% 110%;
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
 	}
 
-	.hero-art {
-		position: relative;
-		inline-size: 100%;
-		max-inline-size: 400px;
-		aspect-ratio: 1 / 1;
-		justify-self: center;
+	.logo-hero[data-phase='curtain'] .logo-until {
+		-webkit-mask-position: 100% 0;
+		mask-position: 100% 0;
 	}
 
-	.hero-frame {
-		position: absolute;
-		inset: 7%;
-		border: 1px solid rgba(216, 255, 62, 0.42);
-		border-radius: 30px;
-		rotate: 5deg;
+	.logo-hero[data-phase='writing'] .logo-until {
+		animation: until-write var(--write-ms) cubic-bezier(0.42, 0.02, 0.24, 1) both;
 	}
 
-	.hero-frame::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: radial-gradient(circle at 50% 50%, rgba(216, 255, 62, 0.12), transparent 70%);
+	.logo-hero[data-phase='morphing'] .logo-until {
+		animation: until-invert var(--morph-ms) cubic-bezier(0.65, 0, 0.35, 1) both;
 	}
 
-	.hero-logo {
-		position: absolute;
-		inset: 12%;
-		display: grid;
-		place-items: center;
-		rotate: -3deg;
-	}
-
-	.hero-logo-img {
-		inline-size: 88%;
-		block-size: auto;
-		border-radius: 26px;
-		border: 1px solid var(--border-strong);
-		box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-		background: #000;
-	}
-
-	.hero-chip {
-		position: absolute;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.6rem 0.85rem;
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
-		background: rgba(17, 17, 19, 0.94);
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		white-space: nowrap;
-		color: var(--text);
-		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-	}
-
-	.hero-chip-top {
-		inset-block-start: 3%;
-		inset-inline-end: 0;
-		color: var(--accent);
-	}
-
-	.hero-chip-bottom {
-		inset-block-end: 30%;
-		inset-inline-start: 0;
-	}
-
-	.hero-chip-bottom :global(svg) {
-		color: var(--accent);
-	}
-
-	.hero-status {
-		position: absolute;
-		inset-block-end: 0;
-		inset-inline-end: 4%;
-		display: grid;
-		gap: 0.35rem;
-		min-inline-size: 12.5rem;
-		padding: 0.85rem 1rem;
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		background: rgba(13, 13, 15, 0.95);
-		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-	}
-
-	.status-label {
-		font-family: var(--font-mono);
-		font-size: 0.6rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--text-faint);
-	}
-
-	.status-value {
-		font-size: 1.05rem;
-		font-weight: 650;
-		letter-spacing: -0.02em;
-		line-height: 1.1;
-	}
-
-	.status-bars {
-		display: flex;
-		gap: 0.3rem;
-		margin-block-start: 0.15rem;
-	}
-
-	.status-bars i {
-		block-size: 4px;
-		flex: 1;
-		border-radius: 99px;
-		background: var(--accent);
-	}
-
-	.status-bars i.pending {
-		background: rgba(245, 242, 234, 0.16);
-	}
-
-	@media (max-width: 939px) {
-		.hero-art {
-			max-inline-size: 360px;
-			justify-self: start;
-			margin-block-start: 0.5rem;
+	@keyframes until-write {
+		from {
+			-webkit-mask-position: 100% 0;
+			mask-position: 100% 0;
+		}
+		to {
+			-webkit-mask-position: 0% 0;
+			mask-position: 0% 0;
 		}
 	}
 
-	@media (max-width: 520px) {
-		.hero-art {
-			max-inline-size: 290px;
+	@keyframes until-invert {
+		from {
+			background-position: 100% 0;
+		}
+		to {
+			background-position: 0% 0;
+		}
+	}
+
+	.logo-hero[data-phase='curtain'] .logo-dot,
+	.logo-hero[data-phase='writing'] .logo-dot,
+	.logo-hero[data-phase='morphing'] .logo-dot,
+	.logo-hero[data-phase='curtain'] .logo-done,
+	.logo-hero[data-phase='writing'] .logo-done,
+	.logo-hero[data-phase='morphing'] .logo-done,
+	.logo-hero[data-phase='curtain'] .hero-desc,
+	.logo-hero[data-phase='writing'] .hero-desc,
+	.logo-hero[data-phase='morphing'] .hero-desc {
+		opacity: 0;
+	}
+
+	.logo-hero[data-phase='impact'] .logo-dot {
+		animation: dot-pop 300ms var(--ease-spring) both;
+	}
+
+	.logo-hero[data-phase='impact'] .logo-done {
+		animation: done-fly var(--fly-ms) cubic-bezier(0.58, 0.01, 0.86, 0.38) both;
+	}
+
+	.logo-hero[data-phase='impact'] .logo-word {
+		animation: logo-impact var(--bounce-ms) var(--ease-out) var(--fly-ms) both;
+	}
+
+	.logo-hero[data-phase='impact'] .hero-desc {
+		animation: desc-in 620ms var(--ease-out) var(--fly-ms) both;
+	}
+
+	@keyframes dot-pop {
+		0% {
+			opacity: 1;
+			scale: 1;
+		}
+		35% {
+			scale: 1.4;
+		}
+		65% {
+			scale: 0.88;
+		}
+		100% {
+			opacity: 1;
+			scale: 1;
+		}
+	}
+
+	@keyframes done-fly {
+		0% {
+			opacity: 0;
+			translate: 60vw 0;
+		}
+		10% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+
+	@keyframes logo-impact {
+		0% {
+			scale: 1 1;
+			translate: 0 0;
+		}
+		16% {
+			scale: 0.965 1.035;
+			translate: -5px 0;
+		}
+		34% {
+			scale: 1.03 0.978;
+			translate: 4px 0;
+		}
+		52% {
+			scale: 0.988 1.01;
+			translate: -2.5px 0;
+		}
+		70% {
+			scale: 1.01 0.995;
+			translate: 1.5px 0;
+		}
+		86% {
+			scale: 0.997 1.002;
+			translate: -0.5px 0;
+		}
+		100% {
+			scale: 1 1;
+			translate: 0 0;
+		}
+	}
+
+	@keyframes desc-in {
+		from {
+			opacity: 0;
+			translate: 0 14px;
+		}
+		to {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.intro-curtain {
+			display: none !important;
 		}
 
-		.hero-chip {
-			padding: 0.5rem 0.65rem;
-			font-size: 0.58rem;
+		.logo-until {
+			color: var(--text) !important;
+			-webkit-text-fill-color: currentColor !important;
+			background-image: none !important;
+			-webkit-mask-image: none !important;
+			mask-image: none !important;
+			animation: none !important;
 		}
 
-		.hero-status {
-			min-inline-size: 11rem;
-			padding: 0.7rem 0.8rem;
+		.logo-dot {
+			opacity: 1 !important;
+			scale: 1 !important;
+			animation: none !important;
+		}
+
+		.logo-done,
+		.hero-desc {
+			opacity: 1 !important;
+			translate: 0 0 !important;
+			animation: none !important;
+		}
+
+		.logo-word {
+			scale: 1 !important;
+			translate: 0 0 !important;
+			animation: none !important;
 		}
 	}
 

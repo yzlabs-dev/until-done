@@ -11,6 +11,11 @@ export const site = {
 		'Until Done is a small software team building custom web apps with payment gateways and workflow automation — WhatsApp flows, internal tools, and the glue in between.'
 } as const;
 
+export const homeHero = {
+	description:
+		'Until Done is a small software team that builds custom web apps with payment gateways — and automates the workflows around them, from WhatsApp order desks to the internal tools your team runs on.'
+} as const;
+
 export interface NavItem {
 	label: string;
 	href: string;

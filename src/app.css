@@ -520,6 +520,39 @@ button {
 	}
 }
 
+/* Home intro: the header stays hidden under the green curtain, then drops in after impact. */
+@media (prefers-reduced-motion: no-preference) {
+	html[data-home-intro='waiting'] {
+		overflow: hidden;
+	}
+
+	html[data-home-intro='waiting'] body {
+		padding-inline-end: var(--home-intro-scrollbar, 0px);
+	}
+
+	html[data-home-intro='waiting'] .site-header {
+		visibility: hidden;
+		translate: 0 -100%;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	html[data-home-intro='enter'] .site-header {
+		animation: header-drop 560ms var(--ease-spring) both;
+	}
+
+	@keyframes header-drop {
+		from {
+			translate: 0 -100%;
+			opacity: 0;
+		}
+		to {
+			translate: 0 0;
+			opacity: 1;
+		}
+	}
+}
+
 /* ---------- Forms (shared primitives) ---------- */
 
 .field {
