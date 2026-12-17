@@ -7,6 +7,7 @@
 	import { onNavigate } from '$app/navigation';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import CursorGlow from '#lib/components/CursorGlow.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -33,3 +34,5 @@
 </main>
 
 <Footer />
+
+<CursorGlow />

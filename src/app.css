@@ -188,6 +188,13 @@ button {
 	padding-inline: var(--gutter);
 }
 
+/* Keep page content above the fixed cursor glow layer. */
+#main-content,
+.site-footer {
+	position: relative;
+	z-index: 1;
+}
+
 .section {
 	padding-block: var(--section-space);
 	position: relative;
